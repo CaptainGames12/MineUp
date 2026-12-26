@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3 uid="uid://coxktg3e1w7v8"]
+
+[ext_resource type="Texture2D" uid="uid://xh7w70c4ft3h" path="res://level/deposits/deposits.png" id="1_amj1x"]
+[ext_resource type="Shader" uid="uid://bj07cvkjr6s8v" path="res://level/deposits/deposits.gdshader" id="2_qnc1a"]
+[ext_resource type="Texture2D" uid="uid://c7ioqyvtsxsoh" path="res://level/deposits/deposits-mask.png" id="4_2v2wt"]
+[ext_resource type="AudioStream" uid="uid://cy1j3qhjobrn5" path="res://level/deposits/crash.wav" id="5_t58gv"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_827xj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t58gv"]
+shader = ExtResource("2_qnc1a")
+shader_parameter/intensity = 5.0
+
+[node name="Deposits" type="Deposits" node_paths=PackedStringArray("cpu_particles_2d", "crash_sound")]
+cpu_particles_2d = NodePath("CPUParticles2D")
+crash_sound = NodePath("Crash")
+collision_layer = 2
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_827xj")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_amj1x")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 20
+lifetime = 0.5
+one_shot = true
+direction = Vector2(0, 10)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_max = 30.0
+color = Color(0.28642392, 0.3430447, 0.37417015, 1)
+
+[node name="Mask" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_t58gv")
+texture = ExtResource("4_2v2wt")
+
+[node name="Crash" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_t58gv")

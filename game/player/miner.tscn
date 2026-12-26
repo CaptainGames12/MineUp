@@ -1,0 +1,190 @@
+[gd_scene load_steps=16 format=3 uid="uid://bv514d4ij22yr"]
+
+[ext_resource type="Texture2D" uid="uid://0gh056ibby7v" path="res://player/sprites/miner.png" id="1_0yok3"]
+[ext_resource type="AudioStream" uid="uid://b7es7r36qqxpa" path="res://player/sounds/fall.wav" id="2_a006p"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yok3"]
+atlas = ExtResource("1_0yok3")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a006p"]
+atlas = ExtResource("1_0yok3")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_02ax0"]
+atlas = ExtResource("1_0yok3")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_c638d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0yok3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a006p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_02ax0")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oi3di"]
+radius = 2.0
+height = 12.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0yok3"]
+radius = 4.1231055
+
+[sub_resource type="Animation" id="Animation_02ax0"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackArea:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-5, 2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AttackArea/CollisionShape2D:disabled")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_a006p"]
+resource_name = "left_attack"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackArea:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-5, 2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AttackArea/CollisionShape2D:disabled")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16666669),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="Animation" id="Animation_c638d"]
+resource_name = "right_attack"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackArea/CollisionShape2D:disabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16666669),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AttackArea:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(5, 2)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ue7sf"]
+_data = {
+&"RESET": SubResource("Animation_02ax0"),
+&"left_attack": SubResource("Animation_a006p"),
+&"right_attack": SubResource("Animation_c638d")
+}
+
+[sub_resource type="Gradient" id="Gradient_0yok3"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_a006p"]
+gradient = SubResource("Gradient_0yok3")
+fill = 1
+fill_from = Vector2(0.48598132, 0.50934577)
+fill_to = Vector2(0.18691589, 0.13084112)
+
+[sub_resource type="GDScript" id="GDScript_a006p"]
+script/source = "extends AudioStreamPlayer2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	SignalBus.player_fail.connect(func(): play())
+
+	
+"
+
+[node name="Miner" type="Player" node_paths=PackedStringArray("\"attack_animation\"", "\"attack_area\"")]
+"\"attack_animation\"" = NodePath("AnimationPlayer")
+"\"attack_area\"" = NodePath("AttackArea")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_c638d")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_oi3di")
+
+[node name="AttackArea" type="Area2D" parent="."]
+position = Vector2(-5, 2)
+collision_layer = 4
+collision_mask = 18
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+shape = SubResource("CircleShape2D_0yok3")
+disabled = true
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_ue7sf")
+}
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+scale = Vector2(1.03125, 1)
+color = Color(1, 1, 0.38039216, 1)
+energy = 0.7
+shadow_enabled = true
+texture = SubResource("GradientTexture2D_a006p")
+texture_scale = 3.0
+
+[node name="Death" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_a006p")
+script = SubResource("GDScript_a006p")
+
+[node name="AudioListener2D" type="AudioListener2D" parent="."]

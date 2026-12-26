@@ -1,0 +1,217 @@
+[gd_scene load_steps=13 format=3 uid="uid://b1tl46ioh3nio"]
+
+[ext_resource type="Texture2D" uid="uid://chdf8mt7l4vv" path="res://enemies/bat.png" id="1_nu3at"]
+[ext_resource type="AudioStream" uid="uid://dc63rqxph5uxi" path="res://enemies/hurt_bat.wav" id="2_tc28o"]
+[ext_resource type="AudioStream" uid="uid://bhab71fai48ot" path="res://enemies/bat_attack.wav" id="3_5of3o"]
+
+[sub_resource type="Shader" id="Shader_nu3at"]
+code = "shader_type canvas_item;
+render_mode blend_mix, unshaded;
+uniform sampler2D SCREEN_TEXTURE: hint_screen_texture;
+uniform float intensity = 5.0;
+void fragment() {
+	vec3 rgb = texture(TEXTURE, UV).rgb;
+	vec3 new_color = vec3(
+		float(int(rgb.x*10.0)),
+		float(int(rgb.y*10.0)),
+		float(int(rgb.z*10.0))
+	);
+	//vec3 new_color = rgb;
+	float alpha = 0.0;
+	vec3 light_color = rgb;
+	if(!((new_color.x == new_color.y) && (new_color.y == new_color.z))){
+		light_color = rgb * COLOR.rgb * intensity;
+		COLOR = vec4(light_color, COLOR.a);
+	}
+	else{
+		light_color = rgb;
+		COLOR = vec4(light_color, alpha);
+	}
+
+}
+
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mtn0m"]
+shader = SubResource("Shader_nu3at")
+shader_parameter/intensity = 5.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nu3at"]
+radius = 3.0
+height = 14.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tc28o"]
+radius = 44.0
+
+[sub_resource type="Animation" id="Animation_mtn0m"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackArea/CollisionShape2D:disabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D/DmgSprite:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Attack:playing")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Hurt:playing")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_nu3at"]
+resource_name = "attack_restart"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AttackArea/CollisionShape2D:disabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Attack:playing")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_tc28o"]
+resource_name = "damaged"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D/DmgSprite:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06666667, 0.23333333, 0.3, 0.46666667, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [true, false, true, false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Hurt:playing")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_tc28o"]
+_data = {
+&"RESET": SubResource("Animation_mtn0m"),
+&"attack_restart": SubResource("Animation_nu3at"),
+&"damaged": SubResource("Animation_tc28o")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_nu3at"]
+radius = 13.152946
+
+[node name="Bat" type="Bat" node_paths=PackedStringArray("attack_area", "detect_area")]
+speed = 10.0
+attack_area = NodePath("AttackArea")
+detect_area = NodePath("DetectArea")
+position = Vector2(-7.0697308, -3.575579)
+scale = Vector2(1, 0.99999934)
+collision_layer = 16
+collision_mask = 4
+velocity = Vector2(-0.388989, -4.9848456)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="Bat2" type="Sprite2D" parent="Sprite2D"]
+position = Vector2(-1, -1)
+texture = ExtResource("1_nu3at")
+
+[node name="Bat" type="Sprite2D" parent="Sprite2D"]
+material = SubResource("ShaderMaterial_mtn0m")
+position = Vector2(-1, -1)
+texture = ExtResource("1_nu3at")
+
+[node name="DmgSprite" type="Sprite2D" parent="Sprite2D"]
+visible = false
+self_modulate = Color(3.013768, 0, 0, 0.59607846)
+position = Vector2(-1, -1)
+texture = ExtResource("1_nu3at")
+
+[node name="AttackArea" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+position = Vector2(0, -1)
+rotation = -1.5707964
+shape = SubResource("CapsuleShape2D_nu3at")
+
+[node name="DetectArea" type="Area2D" parent="."]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectArea"]
+shape = SubResource("CircleShape2D_tc28o")
+debug_color = Color(1, 0.009396856, 0.0651996, 0.41960785)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_tc28o")
+}
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_nu3at")
+
+[node name="Hurt" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_tc28o")
+
+[node name="Attack" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_5of3o")

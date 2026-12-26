@@ -1,0 +1,430 @@
+[gd_scene load_steps=30 format=3 uid="uid://db0aohgulb56g"]
+
+[ext_resource type="Texture2D" uid="uid://j6orq0rxydab" path="res://level/background.png" id="1_44x8d"]
+[ext_resource type="PackedScene" uid="uid://bv514d4ij22yr" path="res://player/miner.tscn" id="2_ivpvi"]
+[ext_resource type="Texture2D" uid="uid://btmeshvnlj4h5" path="res://level/floor.png" id="3_0v1st"]
+[ext_resource type="PackedScene" uid="uid://4o4mt7w0t5my" path="res://level/platform/platform.tscn" id="4_6gtgk"]
+[ext_resource type="AudioStream" uid="uid://blo8ojlubvlam" path="res://level/Hard_Hat_Hustle.mp3" id="5_cw150"]
+[ext_resource type="PackedScene" uid="uid://coxktg3e1w7v8" path="res://level/deposits/deposits.tscn" id="6_xii2b"]
+[ext_resource type="PackedScene" uid="uid://cfp7eq4dm3rle" path="res://level/torch.tscn" id="7_ivpvi"]
+[ext_resource type="PackedScene" uid="uid://b1tl46ioh3nio" path="res://enemies/bat.tscn" id="8_0v1st"]
+[ext_resource type="Texture2D" uid="uid://cyf2hfjlw3ecv" path="res://level/deposits/cliff.png" id="9_6gtgk"]
+[ext_resource type="Texture2D" uid="uid://dnxktci6khnhx" path="res://level/shader_flashlight.png" id="10_cw150"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_1ainy"]
+light_mode = 1
+
+[sub_resource type="LabelSettings" id="LabelSettings_n6hdu"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_1ainy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0b4ue"]
+size = Vector2(256, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f2txt"]
+size = Vector2(65, 20)
+
+[sub_resource type="LabelSettings" id="LabelSettings_0b4ue"]
+font_size = 12
+
+[sub_resource type="GDScript" id="GDScript_1ainy"]
+script/source = "extends Label
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	
+	SignalBus.score_changed.connect(_change_score_label)
+func _change_score_label(score: int)->void:
+	print(\"score_is_set\")
+	text = str(score)
+"
+
+[sub_resource type="GDScript" id="GDScript_44x8d"]
+script/source = "extends Label
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	
+	SignalBus.player_fail.connect(func(): self.visible = true);
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhqlf"]
+
+[sub_resource type="GDScript" id="GDScript_l5lfc"]
+script/source = "extends Button
+
+func _on_pressed() -> void:
+	get_tree().reload_current_scene()
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3nah"]
+
+[sub_resource type="GDScript" id="GDScript_fm1jd"]
+script/source = "extends Button
+
+func _on_pressed() -> void:
+	get_tree().quit()
+"
+
+[sub_resource type="GDScript" id="GDScript_cw150"]
+script/source = "extends Control
+
+@onready var total_score: Label = $VBoxContainer/HBoxContainer/Label
+@onready var killed_bats: Label = $VBoxContainer/HBoxContainer2/Label
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	SignalBus.player_finished.connect(func():visible = true)
+	SignalBus.score_changed.connect(func(score): total_score.text = str(score))
+func _physics_process(delta: float) -> void:	
+	killed_bats.text = str(Global.get_killed_bats())
+	
+"
+
+[sub_resource type="LabelSettings" id="LabelSettings_xii2b"]
+font_size = 10
+
+[sub_resource type="GDScript" id="GDScript_rhqlf"]
+script/source = "extends Sprite2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+func _on_area_2d_body_entered(body: Node2D) -> void:
+	if(body is Player):
+		SignalBus.player_finished.emit()
+		body.queue_free()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l5lfc"]
+size = Vector2(6, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m3nah"]
+size = Vector2(54, 36)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fm1jd"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_7jqyl"]
+
+[node name="Level" type="Node2D"]
+
+[node name="Parallax2D" type="Parallax2D" parent="."]
+repeat_size = Vector2(0, 224)
+
+[node name="Sprite2D" type="Sprite2D" parent="Parallax2D"]
+texture = ExtResource("1_44x8d")
+centered = false
+
+[node name="Label" type="Label" parent="."]
+material = SubResource("CanvasItemMaterial_1ainy")
+offset_left = 109.0
+offset_top = 130.0
+offset_right = 147.0
+offset_bottom = 153.0
+theme_override_font_sizes/font_size = 16
+text = "Start"
+label_settings = SubResource("LabelSettings_n6hdu")
+
+[node name="Camera" type="Camera" parent="." node_paths=PackedStringArray("\"start_area\"")]
+movement_speed = 12.0
+"\"start_area\"" = NodePath("../StartArea")
+offset = Vector2(128, 112)
+position_smoothing_enabled = true
+
+[node name="FallArea" type="Area2D" parent="Camera"]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Camera/FallArea"]
+position = Vector2(0, 246)
+shape = SubResource("WorldBoundaryShape2D_1ainy")
+
+[node name="Miner" parent="." instance=ExtResource("2_ivpvi")]
+position = Vector2(210, 185)
+collision_layer = 9
+collision_mask = 9
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(128, 208)
+collision_layer = 8
+collision_mask = 8
+
+[node name="Icon" type="Sprite2D" parent="Floor"]
+texture = ExtResource("3_0v1st")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_0b4ue")
+
+[node name="Platform" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(132, 160.99998)
+
+[node name="Platform2" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(199, 55)
+
+[node name="Platform3" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(96, 97)
+
+[node name="Platform4" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(211, 129)
+
+[node name="Platform5" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(106, 25)
+
+[node name="Platform6" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(45.000008, 1)
+
+[node name="Platform7" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(131, -29)
+
+[node name="Platform8" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(213, -57.999996)
+
+[node name="Platform9" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(110, -85)
+
+[node name="Platform10" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(148, -120.000015)
+
+[node name="Platform11" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(215, -226)
+
+[node name="Platform12" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(111.99999, -184)
+
+[node name="Platform13" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(227, -152)
+
+[node name="Platform14" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(122, -256)
+
+[node name="Platform15" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(61, -280)
+
+[node name="Platform16" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(147, -310)
+
+[node name="Platform17" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(229, -339)
+
+[node name="Platform18" parent="." instance=ExtResource("4_6gtgk")]
+position = Vector2(126, -366)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_cw150")
+autoplay = true
+parameters/looping = true
+
+[node name="StartArea" type="Area2D" parent="."]
+position = Vector2(128, 143)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StartArea"]
+position = Vector2(1.5, 0)
+shape = SubResource("RectangleShape2D_f2txt")
+
+[node name="Deposits3" parent="." instance=ExtResource("6_xii2b")]
+position = Vector2(90, -201)
+
+[node name="Deposits5" parent="." instance=ExtResource("6_xii2b")]
+position = Vector2(35, -297)
+
+[node name="Deposits4" parent="." instance=ExtResource("6_xii2b")]
+position = Vector2(136, -46)
+
+[node name="Deposits2" parent="." instance=ExtResource("6_xii2b")]
+position = Vector2(219, 36)
+
+[node name="Deposits" parent="." instance=ExtResource("6_xii2b")]
+position = Vector2(71, 79)
+
+[node name="PointLight2D" parent="." instance=ExtResource("7_ivpvi")]
+position = Vector2(131, 46)
+
+[node name="PointLight2D2" parent="." instance=ExtResource("7_ivpvi")]
+position = Vector2(199, -110)
+
+[node name="PointLight2D3" parent="." instance=ExtResource("7_ivpvi")]
+position = Vector2(162, -343)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="UI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 256.0
+offset_bottom = 202.0
+
+[node name="Score" type="Label" parent="CanvasLayer/UI"]
+layout_mode = 0
+offset_left = 5.0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "0"
+label_settings = SubResource("LabelSettings_0b4ue")
+vertical_alignment = 1
+script = SubResource("GDScript_1ainy")
+
+[node name="RestartLabel" type="Label" parent="CanvasLayer/UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -11.5
+offset_right = 32.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Restart?"
+script = SubResource("GDScript_44x8d")
+
+[node name="HSplitContainer" type="HSplitContainer" parent="CanvasLayer/UI/RestartLabel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -49.5
+offset_top = 17.5
+offset_right = 49.5
+offset_bottom = 48.5
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(49, 0)
+
+[node name="Yes" type="Button" parent="CanvasLayer/UI/RestartLabel/HSplitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_rhqlf")
+text = "Yes"
+script = SubResource("GDScript_l5lfc")
+
+[node name="No" type="Button" parent="CanvasLayer/UI/RestartLabel/HSplitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_m3nah")
+text = "Exit"
+script = SubResource("GDScript_fm1jd")
+
+[node name="UI2" type="Control" parent="CanvasLayer"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 256.0
+offset_bottom = 224.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = SubResource("GDScript_cw150")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/UI2"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.5
+offset_top = -20.0
+offset_right = 64.5
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 0)
+
+[node name="Congratulations" type="Label" parent="CanvasLayer/UI2/VBoxContainer"]
+layout_mode = 2
+text = "Congratulations!"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/UI2/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Total score" type="Label" parent="CanvasLayer/UI2/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Resources:"
+label_settings = SubResource("LabelSettings_xii2b")
+
+[node name="Label" type="Label" parent="CanvasLayer/UI2/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "0"
+label_settings = SubResource("LabelSettings_xii2b")
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="CanvasLayer/UI2/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Killed bats" type="Label" parent="CanvasLayer/UI2/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "Killed bats:"
+label_settings = SubResource("LabelSettings_xii2b")
+
+[node name="Label" type="Label" parent="CanvasLayer/UI2/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "0"
+label_settings = SubResource("LabelSettings_xii2b")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.033853278, 0.033853278, 0.033853274, 1)
+
+[node name="Bat" parent="." instance=ExtResource("8_0v1st")]
+position = Vector2(136.18246, 71.04891)
+velocity = Vector2(-2.496458, 0.1330297)
+
+[node name="Bat2" parent="." instance=ExtResource("8_0v1st")]
+position = Vector2(135.50772, -222.2588)
+velocity = Vector2(0.9832096, -2.2985427)
+
+[node name="Bat3" parent="." instance=ExtResource("8_0v1st")]
+position = Vector2(45.321186, -74.08106)
+velocity = Vector2(1.6769269, 1.854162)
+
+[node name="Cliff" type="Sprite2D" parent="."]
+position = Vector2(32, -384)
+texture = ExtResource("9_6gtgk")
+script = SubResource("GDScript_rhqlf")
+
+[node name="PointLight2D" type="PointLight2D" parent="Cliff"]
+position = Vector2(0, -48)
+energy = 2.09
+texture = ExtResource("10_cw150")
+texture_scale = 0.2
+
+[node name="Area2D" type="Area2D" parent="Cliff"]
+position = Vector2(-23, -37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cliff/Area2D"]
+position = Vector2(-7, 0)
+shape = SubResource("RectangleShape2D_l5lfc")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Cliff"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cliff/StaticBody2D"]
+position = Vector2(-3, -8)
+shape = SubResource("RectangleShape2D_m3nah")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+rotation = 1.5707964
+shape = SubResource("WorldBoundaryShape2D_fm1jd")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+position = Vector2(256, 1)
+rotation = -1.5707964
+shape = SubResource("WorldBoundaryShape2D_7jqyl")
+
+[connection signal="pressed" from="CanvasLayer/UI/RestartLabel/HSplitContainer/Yes" to="CanvasLayer/UI/RestartLabel/HSplitContainer/Yes" method="_on_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/RestartLabel/HSplitContainer/No" to="CanvasLayer/UI/RestartLabel/HSplitContainer/No" method="_on_pressed"]
+[connection signal="body_entered" from="Cliff/Area2D" to="Cliff" method="_on_area_2d_body_entered"]

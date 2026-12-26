@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3 uid="uid://4o4mt7w0t5my"]
+
+[ext_resource type="Texture2D" uid="uid://bywkqioepa86l" path="res://level/platform/platform.png" id="1_1ysqo"]
+
+[sub_resource type="GDScript" id="GDScript_1ysqo"]
+script/source = "extends StaticBody2D
+
+func remove():
+	queue_free()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f2txt"]
+size = Vector2(128, 82.28558)
+
+[node name="Platform" type="StaticBody2D"]
+scale = Vector2(0.6328125, 0.10937512)
+collision_layer = 8
+collision_mask = 8
+script = SubResource("GDScript_1ysqo")
+
+[node name="Icon" type="Sprite2D" parent="."]
+position = Vector2(-0.7901268, 4.5714245)
+scale = Vector2(3.9999998, 5.1428514)
+texture = ExtResource("1_1ysqo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-0.7901306, 4.571411)
+shape = SubResource("RectangleShape2D_f2txt")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+rect = Rect2(-64.79012, -109.714165, 128, 27.428543)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="remove"]
